@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOLDEN EMPIRE - Phones, Laptops, Dresses, Shoes</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f1f5f9;color:#111}
+header{background:#0a2a5e;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;font-size:22px}.logo span{color:#f5c518}
+.cartBtn{background:#f5c518;border:none;padding:10px 16px;border-radius:20px;font-weight:900;cursor:pointer}
+.wrap{max-width:1100px;margin:auto;padding:20px;text-align:center}
+.hero{background:#0a4aa8;color:white;border-radius:20px;padding:30px 20px;margin-bottom:20px}
+.hero h1{font-size:36px}.hero p{color:#cbd5e1;margin-top:8px}
+.search{width:100%;max-width:500px;padding:14px;border-radius:30px;border:1px solid #ddd;margin:15px 0}
+.filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.filter{background:white;border:1px solid #ddd;padding:10px 16px;border-radius:30px;font-weight:bold;cursor:pointer}
+.filter.active{background:#0a2a5e;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px;text-align:left;margin-top:15px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.card img{width:100%;height:160px;object-fit:cover}
+.card-body{padding:12px}
+.price{color:#0a4aa8;font-weight:900;font-size:18px}.old{color:#999;text-decoration:line-through;font-size:13px}
+.add{background:#f5c518;border:none;width:100%;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;margin-top:8px}
+.sold{background:#eee;color:#999;border:none;width:100%;padding:11px;border-radius:10px;font-weight:900;margin-top:8px}
+.tag{background:#dcfce7;color:#166534;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:bold}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:99;overflow:auto}
+.modal-box{background:white;border-radius:15px;max-width:500px;margin:30px auto;padding:20px}
+.modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px}
+.btn{background:#f5c518;border:none;padding:12px;border-radius:10px;font-weight:900;width:100%;cursor:pointer;margin-top:8px}
+.waBtn{background:#25D366;color:white;border:none;padding:12px;border-radius:10px;font-weight:900;width:100%;cursor:pointer;margin-top:8px}
+.paybox{background:#fff7ed;border:2px dashed #f59e0b;padding:12px;border-radius:12px;text-align:center;margin:10px 0}
+</style></head><body>
+<header><div class="logo">👑 GOLDEN <span>EMPIRE</span></div><button class="cartBtn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button></header>
+<div class="wrap">
+<div class="hero"><h1>Everything You Need, One Empire!</h1><p>Phones • Laptops • Dresses • Shoes • Accessories — Delivery for Kumasi & All Ghana 🇬🇭</p><p style="margin-top:10px;font-weight:bold;color:#f5c518">📦 FREE Delivery for Kumasi Orders Above GH₵500!</p></div>
+<input class="search" id="searchInput" placeholder="🔍 Search phone, dress, shoe, laptop..." oninput="render()">
+<div class="filters">
+<button class="filter active" onclick="setFilter('All',this)">All</button>
+<button class="filter" onclick="setFilter('Phones',this)">📱 Phones</button>
+<button class="filter" onclick="setFilter('Phone Accessories',this)">🎧 Phone Accessories</button>
+<button class="filter" onclick="setFilter('Laptops',this)">💻 Laptops</button>
+<button class="filter" onclick="setFilter('Laptop Accessories',this)">🖱️ Laptop Accessories</button>
+<button class="filter" onclick="setFilter('Women Dresses',this)">👗 Women Dresses</button>
+<button class="filter" onclick="setFilter('Men Dresses',this)">👔 Men Dresses</button>
+<button class="filter" onclick="setFilter('Men Shoes',this)">👞 Men Shoes</button>
+<button class="filter" onclick="setFilter('Women Shoes',this)">👠 Women Shoes</button>
+</div>
+<div class="grid" id="grid"></div>
+<p style="color:#64748b;margin:20px 0">Pay to: 0594363366 - Essah Janet • WhatsApp: 0594363366 • Kumasi, Ghana • GOLDEN EMPIRE</p>
+</div>
+
+<div id="cartModal" class="modal"><div class="modal-box"><h2>🛒 Your Cart - GOLDEN EMPIRE</h2><div id="cartItems"></div><h3 id="cartTotal" style="margin:10px 0"></h3>
+<input id="custName" placeholder="Your Full Name *"><input id="custPhone" placeholder="Your Phone Number *"><textarea id="custAddr" placeholder="Your Location / Address - e.g. Kumasi, Asafo *"></textarea>
+<select id="payMethod"><option>Pay with MTN MoMo - 0594363366</option><option>Pay on Delivery (Kumasi Only)</option></select>
+<div class="paybox"><p>Send MoMo To:</p><h2>0594363366</h2><p><b>Essah Janet - GOLDEN EMPIRE</b></p><p style="font-size:12px">After payment, upload screenshot on WhatsApp</p></div>
+<input type="file" id="receiptFile" accept="image/*" onchange="previewReceipt(this)"><img id="receiptPreview" style="width:100%;border-radius:10px;display:none;margin-top:8px"><p id="receiptStatus" style="font-size:13px;font-weight:bold"></p>
+<button class="waBtn" onclick="checkoutWhatsApp()">📲 Order on WhatsApp</button><button class="btn" onclick="closeModal('cartModal')">Continue Shopping</button></div></div>
+
+<script>
+const PRODUCTS=[
+{id:1,name:"iPhone 13 - 128GB",cat:"Phones",price:4200,old:4800,stock:5,img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400",tag:"HOT"},
+{id:2,name:"Samsung Galaxy A55",cat:"Phones",price:3100,old:3500,stock:3,img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400",tag:"NEW"},
+{id:3,name:"Tecno Spark 20",cat:"Phones",price:1450,old:1700,stock:10,img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400",tag:"BEST SELLER"},
+{id:4,name:"AirPods Pro + Case",cat:"Phone Accessories",price:350,old:450,stock:8,img:"https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?w=400",tag:"HOT"},
+{id:5,name:"Fast Charger + Cable",cat:"Phone Accessories",price:120,old:180,stock:20,img:"https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=400",tag:""},
+{id:6,name:"Phone Cover - iPhone/Samsung",cat:"Phone Accessories",price:80,old:120,stock:15,img:"https://images.unsplash.com/photo-1601593346740-925612772716?w=400",tag:""},
+{id:7,name:"HP Pavilion 15 - Core i5",cat:"Laptops",price:6500,old:7200,stock:2,img:"https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400",tag:"HOT"},
+{id:8,name:"Lenovo IdeaPad Slim 3",cat:"Laptops",price:4800,old:5400,stock:4,img:"https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400",tag:"NEW"},
+{id:9,name:"MacBook Air M1",cat:"Laptops",price:9800,old:11000,stock:1,img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400",tag:"PREMIUM"},
+{id:10,name:"Wireless Mouse + Keyboard",cat:"Laptop Accessories",price:250,old:320,stock:10,img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400",tag:""},
+{id:11,name:"Laptop Bag - Waterproof",cat:"Laptop Accessories",price:180,old:250,stock:12,img:"https://images.unsplash.com/photo-1546938576-6e6a64f317cc?w=400",tag:""},
+{id:12,name:"Laptop Stand + Cooler",cat:"Laptop Accessories",price:150,old:200,stock:7,img:"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400",tag:""},
+{id:13,name:"Elegant Women Gown - Red",cat:"Women Dresses",price:320,old:420,stock:6,img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400",tag:"HOT"},
+{id:14,name:"African Print Dress - Women",cat:"Women Dresses",price:280,old:350,stock:5,img:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=400",tag:"NEW"},
+{id:15,name:"Casual Summer Dress - Women",cat:"Women Dresses",price:200,old:280,stock:9,img:"https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=400",tag:""},
+{id:16,name:"Men African Wear - 2 Piece",cat:"Men Dresses",price:350,old:450,stock:4,img:"https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=400",tag:"HOT"},
+{id:17,name:"Men Shirt + Trouser Set",cat:"Men Dresses",price:300,old:380,stock:8,img:"https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=400",tag:""},
+{id:18,name:"Men Classic Suit - Black",cat:"Men Dresses",price:650,old:800,stock:2,img:"https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=400",tag:"PREMIUM"},
+{id:19,name:"Men Leather Shoe - Black",cat:"Men Shoes",price:380,old:480,stock:5,img:"https://images.unsplash.com/photo-1614252235316-8c857d38b5d4?w=400",tag:"HOT"},
+{id:20,name:"Men Sneakers - White",cat:"Men Shoes",price:300,old:380,stock:6,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400",tag:"NEW"},
+{id:21,name:"Men Sandals - Leather",cat:"Men Shoes",price:180,old:240,stock:10,img:"https://images.unsplash.com/photo-1603487742131-4160ec999306?w=400",tag:""},
+{id:22,name:"Women Heels - Black",cat:"Women Shoes",price:320,old:400,stock:4,img:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400",tag:"HOT"},
+{id:23,name:"Women Sneakers - Pink",cat:"Women Shoes",price:280,old:350,stock:7,img:"https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400",tag:"NEW"},
+{id:24,name:"Women Sandals - Gold",cat:"Women Shoes",price:200,old:260,stock:9,img:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400",tag:""},
+];
+let curFilter='All',cart=[];
+function setFilter(f,btn){curFilter=f;document.querySelectorAll('.filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function render(){
+let q=document.getElementById('searchInput').value.toLowerCase();
+let list=PRODUCTS.filter(p=>(curFilter==='All'||p.cat===curFilter)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));
+document.getElementById('grid').innerHTML=list.map(p=>{
+let btn = p.stock<=0 ? `<button class="sold" disabled>❌ SOLD OUT</button>` : `<button class="add" onclick="addToCart(${p.id})">🛒 Add to Cart</button>`;
+let stockTxt = p.stock<=0 ? `<p style="color:red;font-weight:bold;font-size:12px">SOLD OUT</p>` : p.stock<=2 ? `<p style="color:#dc2626;font-weight:bold;font-size:12px">🔥 Only ${p.stock} Left!</p>` : `<p style="color:green;font-size:12px">In Stock: ${p.stock}</p>`;
+return `<div class="card"><img src="${p.img}"><div class="card-body"><span class="tag">${p.cat}</span> ${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3 style="font-size:15px;margin:6px 0">${p.name}</h3><div><span class="price">GH₵${p.price}</span> <span class="old">GH₵${p.old}</span></div>${stockTxt}${btn}</div></div>`;
+}).join('');
+}
+function addToCart(id){let p=PRODUCTS.find(x=>x.id===id);if(p.stock<=0){alert('Sold Out!');return;}cart.push(p);document.getElementById('cartCount').innerText=cart.length;alert(p.name+' added to cart!');}
+function openCart(){
+if(!cart.length){alert('Your cart empty! Add something first.');return;}
+document.getElementById('cartItems').innerHTML=cart.map((p,i)=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0"><span>${p.name}</span><b>GH₵${p.price}</b></div>`).join('');
+let total=cart.reduce((a,b)=>a+b.price,0);
+document.getElementById('cartTotal').innerText='Total: GH₵'+total;
+document.getElementById('cartModal').style.display='block';
+}
+function closeModal(id){document.getElementById(id).style.display='none';}
+let receiptImage="";
+function previewReceipt(input){let f=input.files[0];if(!f) return;let r=new FileReader();r.onload=e=>{receiptImage=e.target.result;let img=document.getElementById('receiptPreview');img.src=receiptImage;img.style.display='block';document.getElementById('receiptStatus').innerText='✅ Receipt uploaded!';};r.readAsDataURL(f);}
+function checkoutWhatsApp(){
+let name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),addr=document.getElementById('custAddr').value.trim();
+if(!name||!phone||!addr){alert('Enter your Name + Phone + Address first!');return;}
+let total=cart.reduce((a,b)=>a+b.price,0);
+let items=cart.map(p=>'- '+p.name+' - GH₵'+p.price).join('\n');
+let msg='Hello GOLDEN EMPIRE! I want to order:\n\n'+items+'\n\nTotal: GH₵'+total+'\nName: '+name+'\nPhone: '+phone+'\nAddress: '+addr+'\nPayment: '+document.getElementById('payMethod').value+'\nI don upload my receipt if I pay MoMo.';
+window.open('https://wa.me/233594363366?text='+encodeURIComponent(msg),'_blank');
+}
+render();
+</script></body></html>s
